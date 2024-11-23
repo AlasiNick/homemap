@@ -11,7 +11,9 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Infrastructure.Data", "src\
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ApplicationCore", "src\ApplicationCore\ApplicationCore.csproj", "{B8F6A886-815B-4618-B120-DF8E9D67B4F3}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Infrastructure.Messaging", "src\Infrastructure\Infrastructure.Messaging\Infrastructure.Messaging.csproj", "{82C5C41F-DE11-4ABF-9D40-DB1C8D8522B9}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Infrastructure.Messaging", "src\Infrastructure\Infrastructure.Messaging\Infrastructure.Messaging.csproj", "{82C5C41F-DE11-4ABF-9D40-DB1C8D8522B9}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ApplicationCoreTests", "test\UnitTests\UnitTests\ApplicationCoreTests.csproj", "{BDA98067-B797-4737-9A80-457057525E30}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -39,6 +41,10 @@ Global
 		{82C5C41F-DE11-4ABF-9D40-DB1C8D8522B9}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{82C5C41F-DE11-4ABF-9D40-DB1C8D8522B9}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{82C5C41F-DE11-4ABF-9D40-DB1C8D8522B9}.Release|Any CPU.Build.0 = Release|Any CPU
+		{BDA98067-B797-4737-9A80-457057525E30}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{BDA98067-B797-4737-9A80-457057525E30}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{BDA98067-B797-4737-9A80-457057525E30}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{BDA98067-B797-4737-9A80-457057525E30}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
