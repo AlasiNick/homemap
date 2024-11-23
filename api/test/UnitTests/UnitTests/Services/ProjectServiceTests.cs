@@ -3,7 +3,7 @@ using AutoMapper;
 using Moq;
 using Homemap.ApplicationCore.Interfaces.Repositories;
 using Homemap.Domain.Core;
-namespace ApplicationCore.Services;
+namespace ApplicationCoreTests.Services;
 [TestClass]
 public class ProjectServiceTests
 {
