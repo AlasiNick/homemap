@@ -5,6 +5,7 @@ using Homemap.ApplicationCore.Interfaces.Repositories;
 using Homemap.Domain.Core;
 using Homemap.ApplicationCore.Models;
 using Homemap.ApplicationCore.Errors;
+using ErrorOr;
 
 namespace ApplicationCoreTests.Services;
 
@@ -20,38 +21,41 @@ public class ProjectServiceTests {
     _service = new ProjectService(_mapperMock.Object, _repositoryMock.Object);
     }
 
+    private void AssertProjectDtoEquality(ProjectDto expected, ProjectDto actual) {
+        Assert.AreEqual(expected.Id, actual.Id);
+        Assert.AreEqual(expected.Name, actual.Name);
+        Assert.AreEqual(expected.CreatedAt, actual.CreatedAt);
+        Assert.AreEqual(expected.LastModifiedAt, actual.LastModifiedAt);
+    }
+
     [TestMethod]
     public async Task Test_CreateAsync_ReturnProjectDto() {
         // Arrange
-        var inputDto = new ProjectDto { Name = "project 34" };
-        var mappedEntity = new Project { Name = "project 34" };
-        var savedEntity = new Project {
+        var inputProjectDto = new ProjectDto { Name = "project 34" };
+        var mappedProject = new Project { Name = "project 34" };
+        var savedProject = new Project {
             Id = 1,
             Name = "project 34",
             CreatedAt = DateTime.UtcNow,
             LastModifiedAt = DateTime.UtcNow
         };
         var expectedDto = new ProjectDto {
-            Id = savedEntity.Id,
-            Name = savedEntity.Name,
-            CreatedAt = savedEntity.CreatedAt,
-            LastModifiedAt = savedEntity.LastModifiedAt
+            Id = savedProject.Id,
+            Name = savedProject.Name,
+            CreatedAt = savedProject.CreatedAt,
+            LastModifiedAt = savedProject.LastModifiedAt
         };
 
-        _mapperMock.Setup(m => m.Map<Project>(inputDto)).Returns(mappedEntity);
-        _mapperMock.Setup(m => m.Map<ProjectDto>(savedEntity)).Returns(expectedDto);
-        _repositoryMock.Setup(r => r.AddAsync(mappedEntity)).ReturnsAsync(savedEntity);
+        _mapperMock.Setup(m => m.Map<Project>(inputProjectDto)).Returns(mappedProject);
+        _mapperMock.Setup(m => m.Map<ProjectDto>(savedProject)).Returns(expectedDto);
+        _repositoryMock.Setup(r => r.AddAsync(mappedProject)).ReturnsAsync(savedProject);
         _repositoryMock.Setup(r => r.SaveAsync()).ReturnsAsync(true);
 
         // Act
-        var result = await _service.CreateAsync(inputDto);
+        var result = await _service.CreateAsync(inputProjectDto);
 
         // Assert
-        Assert.IsNotNull(result);
-        Assert.AreEqual(expectedDto.Id, result.Id);
-        Assert.AreEqual(expectedDto.Name, result.Name);
-        Assert.AreEqual(expectedDto.CreatedAt, result.CreatedAt);
-        Assert.AreEqual(expectedDto.LastModifiedAt, result.LastModifiedAt);
+        AssertProjectDtoEquality(expectedDto, result);
 
         // Verify
         _repositoryMock.Verify(r => r.AddAsync(It.IsAny<Project>()), Times.Once());
@@ -80,20 +84,15 @@ public class ProjectServiceTests {
         Assert.IsNotNull(result);
         Assert.AreEqual(projectsDtos.Count, result.Count);
         for (int i = 0; i < projectsDtos.Count; i++) {
-            Assert.AreEqual(projectsDtos[i].Id, result[i].Id);
-            Assert.AreEqual(projectsDtos[i].Name, result[i].Name);
-            Assert.AreEqual(projectsDtos[i].CreatedAt, result[i].CreatedAt);
-            Assert.AreEqual(projectsDtos[i].LastModifiedAt, result[i].LastModifiedAt);
+            AssertProjectDtoEquality(projectsDtos[i], result[i]);
         }
 
-        _repositoryMock?.Verify(r => r.FindAllAsync(), Times.Once());
+        _repositoryMock.Verify(r => r.FindAllAsync(), Times.Once());
     }
 
     [TestMethod]
-    [DataRow(1)]
-    [DataRow(2)]
-    [DataRow(3)]
-    public async Task Test_GetByIdAsync_EntityDoesNotExist(int projectId) {
+    public async Task Test_GetByIdAsync_EntityDoesNotExist() {
+        int projectId = 3;
         _repositoryMock.Setup(r => r.FindByIdAsync(projectId)).ReturnsAsync(null as Project);
 
         var result = await _service.GetByIdAsync(projectId);
@@ -107,7 +106,7 @@ public class ProjectServiceTests {
     [TestMethod]
     [DataRow(1, "project 1")]
     [DataRow(2, "project 2")]
-    public async Task Test_GetByIdAsync_EntityExists(int projectId, string projectName) {
+    public async Task Test_GetByIdAsync_ReturnProjectDto(int projectId, string projectName) {
 
         var project = new Project {
             Id = projectId,
@@ -128,51 +127,123 @@ public class ProjectServiceTests {
         var result = await _service.GetByIdAsync(projectId);
 
         Assert.IsNotNull(result);
-        Assert.AreEqual(projectDto.Id, result.Value.Id);
-        Assert.AreEqual(projectDto.Name, result.Value.Name);
-        Assert.AreEqual(projectDto.CreatedAt, result.Value.CreatedAt);
-        Assert.AreEqual(projectDto.LastModifiedAt, result.Value.LastModifiedAt);
+        AssertProjectDtoEquality(projectDto, result.Value);
 
         _repositoryMock.Verify(r => r.FindByIdAsync(projectId), Times.Once());
     }
 
     [TestMethod]
-    public async Task Test_UpdateAsync_EntityExists() {
-        int id = 1;
-        var projectDto = new ProjectDto {
-            Name = "project 323",
-        };
+    [DataRow(1, "Updated Project 1")]
+    [DataRow(2, "Another Updated Project 2")]
+    public async Task Test_UpdateAsync_ReturnUpdatedProjectDto(int projectId, string updatedName) {
+        var projectDto = new ProjectDto { Id = projectId, Name = updatedName };
         var project = new Project {
-            Id = 1,
-            Name = "old name",
+            Id = projectId,
+            Name = "Original Project",
             CreatedAt = DateTime.UtcNow.AddDays(-1),
             LastModifiedAt = DateTime.UtcNow.AddDays(-1)
         };
-        var savedProject = new Project {
-            Id = 1,
-            Name = "project 34",
-            CreatedAt = DateTime.UtcNow.AddDays(-1),
+        var updatedProject = new Project {
+            Id = projectId,
+            Name = updatedName,
+            CreatedAt = project.CreatedAt,
             LastModifiedAt = DateTime.UtcNow
         };
-        var expectedDto = new ProjectDto {
-            Id = 1,
-            Name = "project 323",
-            CreatedAt = savedProject.CreatedAt,
-            LastModifiedAt = savedProject.LastModifiedAt
+        var expectedProjectDto = new ProjectDto {
+            Id = updatedProject.Id,
+            Name = updatedProject.Name,
+            CreatedAt = updatedProject.CreatedAt,
+            LastModifiedAt = updatedProject.LastModifiedAt
         };
 
-
-        _repositoryMock.Setup(r => r.FindByIdAsync(id)).ReturnsAsync(project);
-        _mapperMock.Setup(m => m.Map<Project>(projectDto)).Returns(savedProject);
+        _repositoryMock.Setup(r => r.FindByIdAsync(projectId)).ReturnsAsync(project);
+        _mapperMock.Setup(m => m.Map(projectDto, project)).Returns(updatedProject);
+        _mapperMock.Setup(m => m.Map<ProjectDto>(updatedProject)).Returns(expectedProjectDto);
         _repositoryMock.Setup(r => r.SaveAsync()).ReturnsAsync(true);
-        _mapperMock.Setup(m => m.Map<ProjectDto>(project)).Returns(projectDto);
 
-        var result = await _service.UpdateAsync(id,projectDto);
+        var result = await _service.UpdateAsync(projectId, projectDto);
 
         Assert.IsNotNull(result);
-        Assert.AreEqual(expectedDto.Id, result.Value.Id);
-        Assert.AreEqual(expectedDto.Name, result.Value.Name);
-        Assert.AreEqual(expectedDto.CreatedAt, result.Value.CreatedAt);
-        Assert.AreEqual(expectedDto.LastModifiedAt, result.Value.LastModifiedAt);
+        Assert.IsFalse(result.IsError);
+        AssertProjectDtoEquality(expectedProjectDto, result.Value);
+
+        _repositoryMock.Verify(r => r.FindByIdAsync(projectId), Times.Once());
+        _repositoryMock.Verify(r => r.Update(It.IsAny<Project>()), Times.Once());
+        _repositoryMock.Verify(r => r.SaveAsync(), Times.Once());
+    }
+
+    [TestMethod]
+    public async Task Test_UpdateAsync_EntityDoesNotExist() {
+        int projectId = 3;
+        string updatedName = "Not a real Project";
+
+        var dto = new ProjectDto { Id = projectId, Name = updatedName };
+
+        _repositoryMock.Setup(r => r.FindByIdAsync(projectId)).ReturnsAsync(null as Project);
+
+        var result = await _service.UpdateAsync(projectId, dto);
+
+        Assert.IsTrue(result.IsError);
+        Assert.AreEqual(UserErrors.EntityNotFound($"Project was not found ('{projectId}')").Code, result.FirstError.Code);
+
+        _repositoryMock.Verify(r => r.FindByIdAsync(projectId), Times.Once());
+    }
+
+    [TestMethod]
+    public async Task Test_UpdateAsync_ReturnIllegalOperationError() {
+        int projectId = 1;
+        var projectDto = new ProjectDto { Id = 2, Name = "Updated Project" };
+        var project = new Project {
+            Id = projectId,
+            Name = "Original Project",
+            CreatedAt = DateTime.UtcNow.AddDays(-1),
+            LastModifiedAt = DateTime.UtcNow.AddDays(-1)
+        };
+
+        _repositoryMock.Setup(r => r.FindByIdAsync(projectId)).ReturnsAsync(project);
+
+        var result = await _service.UpdateAsync(projectId, projectDto);
+
+        Assert.IsTrue(result.IsError);
+        Assert.AreEqual(UserErrors.IllegalOperation($"You are not allowed to modify Project id").Code, result.FirstError.Code);
+
+        _repositoryMock.Verify(r => r.FindByIdAsync(projectId), Times.Once());
+    }
+
+    [TestMethod]
+    [DataRow(1)]
+    [DataRow(89)]
+    public async Task Test_DeleteAsync_ReturnDeleted(int projectId) {
+        var project = new Project {
+            Id = projectId,
+            Name = "Project to Delete",
+            CreatedAt = DateTime.UtcNow.AddDays(-1),
+            LastModifiedAt = DateTime.UtcNow.AddDays(-1)
+        };
+
+        _repositoryMock.Setup(r => r.FindByIdAsync(projectId)).ReturnsAsync(project);
+        _repositoryMock.Setup(r => r.SaveAsync()).ReturnsAsync(true);
+
+        var result = await _service.DeleteAsync(projectId);
+
+        Assert.IsNotNull(result);
+        Assert.AreEqual(Result.Deleted, result.Value);
+
+        _repositoryMock.Verify(r => r.FindByIdAsync(projectId), Times.Once());
+        _repositoryMock.Verify(r => r.Remove(project), Times.Once());
+        _repositoryMock.Verify(r => r.SaveAsync(), Times.Once());
+    }
+
+    [TestMethod]
+    public async Task Test_DeleteAsync_EntityDoesNotExist() {
+        int projectId = 3;
+        _repositoryMock.Setup(r => r.FindByIdAsync(projectId)).ReturnsAsync(null as Project);
+
+        var result = await _service.DeleteAsync(projectId);
+
+        Assert.IsTrue(result.IsError);
+        Assert.AreEqual(UserErrors.EntityNotFound($"Project was not found ('{projectId}')").Code, result.FirstError.Code);
+
+        _repositoryMock.Verify(r => r.FindByIdAsync(projectId), Times.Once());
     }
 }
