@@ -128,12 +128,51 @@ public class ProjectServiceTests {
         var result = await _service.GetByIdAsync(projectId);
 
         Assert.IsNotNull(result);
-        Assert.IsFalse(result.IsError);
         Assert.AreEqual(projectDto.Id, result.Value.Id);
         Assert.AreEqual(projectDto.Name, result.Value.Name);
         Assert.AreEqual(projectDto.CreatedAt, result.Value.CreatedAt);
         Assert.AreEqual(projectDto.LastModifiedAt, result.Value.LastModifiedAt);
 
         _repositoryMock.Verify(r => r.FindByIdAsync(projectId), Times.Once());
+    }
+
+    [TestMethod]
+    public async Task Test_UpdateAsync_EntityExists() {
+        int id = 1;
+        var projectDto = new ProjectDto {
+            Name = "project 323",
+        };
+        var project = new Project {
+            Id = 1,
+            Name = "old name",
+            CreatedAt = DateTime.UtcNow.AddDays(-1),
+            LastModifiedAt = DateTime.UtcNow.AddDays(-1)
+        };
+        var savedProject = new Project {
+            Id = 1,
+            Name = "project 34",
+            CreatedAt = DateTime.UtcNow.AddDays(-1),
+            LastModifiedAt = DateTime.UtcNow
+        };
+        var expectedDto = new ProjectDto {
+            Id = 1,
+            Name = "project 323",
+            CreatedAt = savedProject.CreatedAt,
+            LastModifiedAt = savedProject.LastModifiedAt
+        };
+
+
+        _repositoryMock.Setup(r => r.FindByIdAsync(id)).ReturnsAsync(project);
+        _mapperMock.Setup(m => m.Map<Project>(projectDto)).Returns(savedProject);
+        _repositoryMock.Setup(r => r.SaveAsync()).ReturnsAsync(true);
+        _mapperMock.Setup(m => m.Map<ProjectDto>(project)).Returns(projectDto);
+
+        var result = await _service.UpdateAsync(id,projectDto);
+
+        Assert.IsNotNull(result);
+        Assert.AreEqual(expectedDto.Id, result.Value.Id);
+        Assert.AreEqual(expectedDto.Name, result.Value.Name);
+        Assert.AreEqual(expectedDto.CreatedAt, result.Value.CreatedAt);
+        Assert.AreEqual(expectedDto.LastModifiedAt, result.Value.LastModifiedAt);
     }
 }

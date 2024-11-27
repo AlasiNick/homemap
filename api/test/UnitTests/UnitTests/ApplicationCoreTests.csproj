@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
@@ -20,13 +20,10 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Reference Include="Homemap.ApplicationCore">
-      <HintPath>..\..\..\src\ApplicationCore\bin\Debug\net8.0\Homemap.ApplicationCore.dll</HintPath>
-    </Reference>
-    <Reference Include="Homemap.Domain">
-      <HintPath>..\..\..\src\Domain\bin\Debug\net8.0\Homemap.Domain.dll</HintPath>
-    </Reference>
+    <ProjectReference Include="..\..\..\src\ApplicationCore\ApplicationCore.csproj" />
+    <ProjectReference Include="..\..\..\src\Domain\Domain.csproj" />
   </ItemGroup>
+
 
   <ItemGroup>
     <Using Include="Microsoft.VisualStudio.TestTools.UnitTesting" />
