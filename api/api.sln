@@ -13,7 +13,9 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ApplicationCore", "src\Appl
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Infrastructure.Messaging", "src\Infrastructure\Infrastructure.Messaging\Infrastructure.Messaging.csproj", "{82C5C41F-DE11-4ABF-9D40-DB1C8D8522B9}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ApplicationCoreTests", "test\UnitTests\ApplicationCoreTests.csproj", "{EB93D928-D673-46FC-BC9B-B6922EF0AF8C}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ApplicationCoreTests", "test\UnitTests\ApplicationCoreTests\ApplicationCoreTests.csproj", "{B7A469F1-833F-4ED5-B260-B57F64036453}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WebAPITests", "test\UnitTests\WebApiTests\WebAPITests\WebAPITests.csproj", "{AA5044DD-2D44-4DA0-843C-033EEA5B336B}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -41,10 +43,14 @@ Global
 		{82C5C41F-DE11-4ABF-9D40-DB1C8D8522B9}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{82C5C41F-DE11-4ABF-9D40-DB1C8D8522B9}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{82C5C41F-DE11-4ABF-9D40-DB1C8D8522B9}.Release|Any CPU.Build.0 = Release|Any CPU
-		{EB93D928-D673-46FC-BC9B-B6922EF0AF8C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{EB93D928-D673-46FC-BC9B-B6922EF0AF8C}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{EB93D928-D673-46FC-BC9B-B6922EF0AF8C}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{EB93D928-D673-46FC-BC9B-B6922EF0AF8C}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B7A469F1-833F-4ED5-B260-B57F64036453}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B7A469F1-833F-4ED5-B260-B57F64036453}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B7A469F1-833F-4ED5-B260-B57F64036453}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B7A469F1-833F-4ED5-B260-B57F64036453}.Release|Any CPU.Build.0 = Release|Any CPU
+		{AA5044DD-2D44-4DA0-843C-033EEA5B336B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{AA5044DD-2D44-4DA0-843C-033EEA5B336B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{AA5044DD-2D44-4DA0-843C-033EEA5B336B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{AA5044DD-2D44-4DA0-843C-033EEA5B336B}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
