@@ -22,12 +22,12 @@ public class ReceiverProfileTests {
     }
 
     [TestMethod]
-    public void ReceiverProfile_Configuration_IsValid() {
+    public void Test_ReceiverProfile_Configuration_IsValid() {
         _mapper.ConfigurationProvider.AssertConfigurationIsValid();
     }
 
     [TestMethod]
-    public void Should_Map_Receiver_To_ReceiverDto() {
+    public void Test_Map_Receiver_To_ReceiverDto() {
         var receiver = new Receiver {
             Id = 1,
             Name = "Test Receiver",
@@ -44,7 +44,7 @@ public class ReceiverProfileTests {
     }
 
     [TestMethod]
-    public void Should_Map_ReceiverDto_To_Receiver() {
+    public void Test_Map_ReceiverDto_To_Receiver() {
         var dto = new ReceiverDto {
             Id = 1,
             Name = "Test Receiver"

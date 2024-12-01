@@ -22,12 +22,12 @@ public class ProjectProfileTests {
     }
 
     [TestMethod]
-    public void ProjectProfile_Configuration_IsValid() {
+    public void Test_ProjectProfile_Configuration_IsValid() {
         _mapper.ConfigurationProvider.AssertConfigurationIsValid();
     }
 
     [TestMethod]
-    public void Should_Map_Project_To_ProjectDto() {
+    public void Test_Map_Project_To_ProjectDto() {
         var project = new Project {
             Id = 1,
             Name = "Test Project",
@@ -44,7 +44,7 @@ public class ProjectProfileTests {
     }
 
     [TestMethod]
-    public void Should_Map_ProjectDto_To_Project() {
+    public void Test_Map_ProjectDto_To_Project() {
         var dto = new ProjectDto {
             Id = 1,
             Name = "Test Project"
