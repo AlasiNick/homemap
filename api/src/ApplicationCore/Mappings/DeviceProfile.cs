@@ -8,7 +8,7 @@ using Homemap.Domain.Devices;
 
 namespace Homemap.ApplicationCore.Mappings
 {
-    internal class DeviceProfile : Profile
+    public class DeviceProfile : Profile
     {
         public DeviceProfile()
         {

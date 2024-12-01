@@ -6,7 +6,7 @@ using Homemap.Domain.Core;
 
 namespace Homemap.ApplicationCore.Mappings
 {
-    internal class ReceiverProfile : Profile
+    public class ReceiverProfile : Profile
     {
         public ReceiverProfile()
         {
