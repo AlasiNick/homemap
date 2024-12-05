@@ -8,7 +8,6 @@ using ErrorOr;
 using FluentValidation.Results;
 
 namespace WebAPITests.ControllersTests;
-
 [TestClass]
 public class ProjectsControllerTests{
 
@@ -109,7 +108,7 @@ public class ProjectsControllerTests{
         var validationFailure = new List<ValidationFailure> { new ValidationFailure("Name", "Name is required") };
 
         _validatorMock.Setup(v => v.ValidateAsync(invalidProject, default))
-                      .ReturnsAsync(new FluentValidation.Results.ValidationResult(validationFailure));
+                      .ReturnsAsync(new ValidationResult(validationFailure));
 
         var result = await _controller.Create(invalidProject);
 
@@ -139,7 +138,7 @@ public class ProjectsControllerTests{
     public async Task Test_Update_ReturnsNotFound() {
         var validProject = new ProjectDto { Id = 1, Name = "Updated Project" };
         _validatorMock.Setup(v => v.ValidateAsync(validProject, default))
-                      .ReturnsAsync(new FluentValidation.Results.ValidationResult());
+                      .ReturnsAsync(new ValidationResult());
 
         _serviceMock.Setup(s => s.UpdateAsync(It.IsAny<int>(), validProject)).ReturnsAsync(ErrorOr<ProjectDto>.From(new List<Error>
         {
@@ -165,7 +164,7 @@ public class ProjectsControllerTests{
         };
 
         _validatorMock.Setup(v => v.ValidateAsync(validProject, default))
-                      .ReturnsAsync(new FluentValidation.Results.ValidationResult());
+                      .ReturnsAsync(new ValidationResult());
         _serviceMock.Setup(s => s.UpdateAsync(1, validProject))
                     .ReturnsAsync(validProject); 
 

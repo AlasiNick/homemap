@@ -8,7 +8,6 @@ using Homemap.ApplicationCore.Models.Devices;
 using Homemap.WebAPI.Controllers;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
-using System.Net.Sockets;
 
 namespace WebAPITests.ControllersTests;
 [TestClass]

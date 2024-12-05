@@ -58,13 +58,13 @@ if (app.Environment.IsDevelopment())
 
 app.MapControllers();
 
-// connect and disconnect from broker
-var messagingService = app.Services.GetRequiredService<IMessagingService<StateDto>>();
 
-app.Lifetime.ApplicationStarted.Register(async () =>
-await messagingService.ConnectAsync());
+// var messagingService = app.Services.GetRequiredService<IMessagingService<DeviceStateDto>>();
 
-app.Lifetime.ApplicationStopping.Register(async () =>
-await messagingService.DisconnectAsync());
+// app.Lifetime.ApplicationStarted.Register(async () =>
+//     await messagingService.ConnectAsync());
+
+// app.Lifetime.ApplicationStopping.Register(async () =>
+//     await messagingService.DisconnectAsync());
 
 app.Run();
