@@ -58,7 +58,7 @@ if (app.Environment.IsDevelopment())
 
 app.MapControllers();
 
-
+// connect and disconnect from broker
 // var messagingService = app.Services.GetRequiredService<IMessagingService<DeviceStateDto>>();
 
 // app.Lifetime.ApplicationStarted.Register(async () =>
