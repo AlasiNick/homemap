@@ -16,12 +16,12 @@ public class DevicesController : ControllerBase
 
     private readonly IValidator<DeviceDto> _deviceValidator;
 
-    private readonly IValidator<DeviceStateDto> _deviceStateValidator;
+    private readonly IValidator<StateDto> _deviceStateValidator;
 
     public DevicesController(
         IDeviceService deviceService,
         IValidator<DeviceDto> deviceValidator,
-        IValidator<DeviceStateDto> deviceStateValidator
+        IValidator<StateDto> deviceStateValidator
     )
     {
         _service = deviceService;
@@ -58,7 +58,7 @@ public class DevicesController : ControllerBase
     [HttpGet("{id}/state")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<ActionResult<DeviceStateDto>> GetStateById(int id)
+    public async Task<ActionResult<StateDto>> GetStateById(int id)
     {
         var dtoOrError = await _service.GetStateAsync(id);
 
@@ -72,7 +72,7 @@ public class DevicesController : ControllerBase
     [Consumes(MediaTypeNames.Application.Json)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    public async Task<IActionResult> SetStateById(int id, DeviceStateDto deviceStateDto)
+    public async Task<IActionResult> SetStateById(int id, StateDto deviceStateDto)
     {
         var validationResult = await _deviceStateValidator.ValidateAsync(deviceStateDto);
 

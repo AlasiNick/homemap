@@ -10,8 +10,8 @@ namespace Homemap.ApplicationCore.Interfaces.Services
 
         Task<ErrorOr<DeviceDto>> CreateAsync(int receiverId, DeviceDto dto);
 
-        Task<ErrorOr<DeviceStateDto>> GetStateAsync(int deviceId);
+        Task<ErrorOr<StateDto>> GetStateAsync(int deviceId);
 
-        Task<ErrorOr<Updated>> SetStateAsync(int deviceId, DeviceStateDto deviceStateDto);
+        Task<ErrorOr<Updated>> SetStateAsync(int deviceId, StateDto deviceStateDto);
     }
 }

@@ -8,5 +8,5 @@ namespace Homemap.ApplicationCore.Models
     [JsonDerivedType(typeof(ACDeviceStateDto), DeviceStateConstants.AC)]
     [JsonDerivedType(typeof(ThermostatDeviceStateDto), DeviceStateConstants.THERMOSTAT)]
     [JsonDerivedType(typeof(LightbulbDeviceStateDto), DeviceStateConstants.LIGHTBULB)]
-    public abstract record DeviceStateDto(bool IsTurnedOn);
+    public abstract record StateDto(bool IsTurnedOn);
 }

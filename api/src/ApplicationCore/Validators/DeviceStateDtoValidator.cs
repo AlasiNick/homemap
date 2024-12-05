@@ -4,7 +4,7 @@ using Homemap.ApplicationCore.Validators.DeviceStateDtoValidators;
 
 namespace Homemap.ApplicationCore.Validators
 {
-    public class DeviceStateDtoValidator : AbstractValidator<DeviceStateDto>
+    public class DeviceStateDtoValidator : AbstractValidator<StateDto>
     {
         public DeviceStateDtoValidator(
             ACDeviceStateDtoValidator acDeviceStateValidator,

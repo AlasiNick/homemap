@@ -17,13 +17,13 @@ namespace Homemap.ApplicationCore.Services
 
         private readonly ICrudRepository<Receiver> _receiverRepository;
 
-        private readonly IMessagingService<DeviceStateDto> _messagingService;
+        private readonly IMessagingService<StateDto> _messagingService;
 
         public DeviceService(
             IMapper mapper,
             IDeviceRepository deviceRepository,
             ICrudRepository<Receiver> receiverRepository,
-            IMessagingService<DeviceStateDto> messagingService
+            IMessagingService<StateDto> messagingService
         ) : base(mapper, deviceRepository)
         {
             _deviceRepository = deviceRepository;
@@ -63,7 +63,7 @@ namespace Homemap.ApplicationCore.Services
             return _mapper.Map<DeviceDto>(deviceEntity);
         }
 
-        public async Task<ErrorOr<Updated>> SetStateAsync(int deviceId, DeviceStateDto deviceStateDto)
+        public async Task<ErrorOr<Updated>> SetStateAsync(int deviceId, StateDto deviceStateDto)
         {
             Device? device = await _deviceRepository.FindByIdAsync(deviceId);
 
@@ -85,7 +85,7 @@ namespace Homemap.ApplicationCore.Services
             return Result.Updated;
         }
 
-        public async Task<ErrorOr<DeviceStateDto>> GetStateAsync(int deviceId)
+        public async Task<ErrorOr<StateDto>> GetStateAsync(int deviceId)
         {
             Device? device = await _deviceRepository.FindByIdAsync(deviceId);
 
@@ -95,7 +95,7 @@ namespace Homemap.ApplicationCore.Services
             // assume that device has published the initial state message
             await _messagingService.SubscribeAsync($"devices/{deviceId}/state");
 
-            var tcs = new TaskCompletionSource<DeviceStateDto>();
+            var tcs = new TaskCompletionSource<StateDto>();
 
             while (true)
             {

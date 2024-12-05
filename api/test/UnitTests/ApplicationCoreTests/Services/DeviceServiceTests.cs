@@ -19,14 +19,14 @@ public class DeviceServiceTests {
     private Mock<IMapper> _mapperMock;
     private Mock<IDeviceRepository> _deviceRepositoryMock;
     private Mock<ICrudRepository<Receiver>> _receiverRepositoryMock;
-    private Mock<IMessagingService<DeviceStateDto>> _messagingServiceMock;
+    private Mock<IMessagingService<StateDto>> _messagingServiceMock;
     private DeviceService _service;
 
     public DeviceServiceTests() {
         _mapperMock = new Mock<IMapper>();
         _deviceRepositoryMock = new Mock<IDeviceRepository>();
         _receiverRepositoryMock = new Mock<ICrudRepository<Receiver>>();
-        _messagingServiceMock = new Mock<IMessagingService<DeviceStateDto>>();
+        _messagingServiceMock = new Mock<IMessagingService<StateDto>>();
         _service = new DeviceService(
             _mapperMock.Object,
             _deviceRepositoryMock.Object,
