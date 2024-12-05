@@ -71,7 +71,7 @@ public class ReceiversControllerTests {
 
     public async Task Test_CreateReceiver_ReturnsCreated() {
         var newReceiver = new ReceiverDto { Name = "New Receiver" };
-        _validatorMock.Setup(v => v.ValidateAsync(newReceiver, default)).ReturnsAsync(new FluentValidation.Results.ValidationResult());
+        _validatorMock.Setup(v => v.ValidateAsync(newReceiver, default)).ReturnsAsync(new ValidationResult());
         _serviceMock.Setup(s => s.CreateAsync(It.IsAny<int>(), newReceiver)).ReturnsAsync(newReceiver);
 
         var result = await _controller.CreateReceiver(1, newReceiver);
@@ -92,7 +92,7 @@ public class ReceiversControllerTests {
         var invalidReceiver = new ReceiverDto { Name = "" };
         var validationFailures = new List<ValidationFailure> { new ValidationFailure("Name", "Name is required") };
 
-        _validatorMock.Setup(v => v.ValidateAsync(invalidReceiver, default)).ReturnsAsync(new FluentValidation.Results.ValidationResult(validationFailures));
+        _validatorMock.Setup(v => v.ValidateAsync(invalidReceiver, default)).ReturnsAsync(new ValidationResult(validationFailures));
 
         var result = await _controller.CreateReceiver(1, invalidReceiver);
 

@@ -39,7 +39,7 @@ namespace Homemap.WebAPI.Controllers
             if (dtoOrError.IsError)
                 return this.ErrorOf(dtoOrError.FirstError);
 
-            return (dtoOrError.Value);
+            return dtoOrError.Value;
         }
 
         [HttpPost]

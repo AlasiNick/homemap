@@ -14,13 +14,13 @@ namespace WebAPITests.ControllersTests;
 public class DevicesControllerTests {
     private Mock<IDeviceService> _serviceMock;
     private Mock<IValidator<DeviceDto>> _deviceValidatorMock;
-    private Mock<IValidator<StateDto>> _deviceStateValidatorMock;
+    private Mock<IValidator<DeviceStateDto>> _deviceStateValidatorMock;
     private DevicesController _controller;
 
     public DevicesControllerTests() {
         _serviceMock = new Mock<IDeviceService>();
         _deviceValidatorMock = new Mock<IValidator<DeviceDto>>();
-        _deviceStateValidatorMock = new Mock<IValidator<StateDto>>();
+        _deviceStateValidatorMock = new Mock<IValidator<DeviceStateDto>>();
         _controller = new DevicesController(_serviceMock.Object, _deviceValidatorMock.Object, _deviceStateValidatorMock.Object);
     }
 
@@ -75,7 +75,7 @@ public class DevicesControllerTests {
 
     [TestMethod]
     public async Task Test_GetStateById_ReturnsNotFound() {
-        _serviceMock.Setup(s => s.GetStateAsync(It.IsAny<int>())).ReturnsAsync(ErrorOr<StateDto>.From(new List<Error> { Error.NotFound("Device state not found") }));
+        _serviceMock.Setup(s => s.GetStateAsync(It.IsAny<int>())).ReturnsAsync(ErrorOr<DeviceStateDto>.From(new List<Error> { Error.NotFound("Device state not found") }));
 
         var result = await _controller.GetStateById(999);
 
