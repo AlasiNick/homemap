@@ -5,6 +5,10 @@ using Homemap.WebAPI.Controllers;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
 using ErrorOr;
+using System.ComponentModel.DataAnnotations;
+using FluentValidation.Results;
+using Homemap.ApplicationCore.Errors;
+using Microsoft.CodeAnalysis;
 
 
 namespace WebAPITests.ControllersTests;
@@ -44,24 +48,22 @@ public class ProjectsControllerTests{
 
 
     [TestMethod]
-    public async Task GetById_ReturnsNotFound_WhenProjectNotFound() {
-        // Arrange
+    public async Task Test_GetById_ReturnsNotFound() {
         _serviceMock
         .Setup(s => s.GetByIdAsync(It.IsAny<int>()))
         .ReturnsAsync(ErrorOr<ProjectDto>.From(new List<Error>
         {
             Error.NotFound("Project not found")
-        }))
-        .Verifiable();
+        }));
 
         var actionResult = await _controller.GetById(999);
 
         Assert.IsNotNull(actionResult);
         Assert.IsInstanceOfType(actionResult.Result, typeof(NotFoundResult));
+        _serviceMock.Verify(s => s.GetByIdAsync(It.IsAny<int>()), Times.Once());
     }
     [TestMethod]
-    public async Task GetById_ReturnsOkResult_WhenProjectExists() {
-        // Arrange
+    public async Task Test_GetById_ReturnsOkResult() {
         int projectId = 1;
         var expectedProject = new ProjectDto {
             Id = projectId,
@@ -70,18 +72,147 @@ public class ProjectsControllerTests{
             LastModifiedAt = DateTime.UtcNow.AddHours(-3)
         };
 
-        // Mock the service to return a successful ErrorOr containing the ProjectDto
         _serviceMock
-        .Setup(s => s.GetByIdAsync(It.IsAny<int>()))
+        .Setup(s => s.GetByIdAsync(projectId))
         .ReturnsAsync(expectedProject);
 
-        // Act
         var actionResult = await _controller.GetById(projectId);
 
-        // Assert
         Assert.IsNotNull(actionResult);
-        var okResult = actionResult.Result as OkObjectResult;
-        Assert.IsNotNull(okResult, "Expected result to be of type OkObjectResult.");
+        Assert.IsNotNull(actionResult.Value);
+        Assert.AreEqual(expectedProject.Id, actionResult.Value.Id);
+        Assert.AreEqual(expectedProject.Name, actionResult.Value.Name);
+        Assert.AreEqual(expectedProject.CreatedAt, actionResult.Value.CreatedAt);
+        Assert.AreEqual(expectedProject.LastModifiedAt, actionResult.Value.LastModifiedAt);
 
+        _serviceMock.Verify(s => s.GetByIdAsync(projectId), Times.Once());
+
+    }
+
+    [TestMethod]
+    public async Task Test_Create_ReturnsCreated() {
+        var newProject = new ProjectDto { Name = "New Project" };
+        _validatorMock.Setup(v => v.ValidateAsync(newProject, default))
+              .ReturnsAsync(new FluentValidation.Results.ValidationResult(new List<ValidationFailure>()));
+
+        _serviceMock.Setup(s => s.CreateAsync(newProject))
+                    .ReturnsAsync(newProject);
+
+        var result = await _controller.Create(newProject);
+
+        var createdAtActionResult = result.Result as CreatedAtActionResult;
+        Assert.IsNotNull(createdAtActionResult);
+        Assert.AreEqual(201, createdAtActionResult.StatusCode);
+
+        _serviceMock.Verify(s => s.CreateAsync(newProject), Times.Once);
+    }
+
+    [TestMethod]
+    public async Task Test_Create_ReturnsBadRequest() {
+        var invalidProject = new ProjectDto { Name = "" };
+        var validationFailure = new List<ValidationFailure> { new ValidationFailure("Name", "Name is required") };
+
+        _validatorMock.Setup(v => v.ValidateAsync(invalidProject, default))
+                      .ReturnsAsync(new FluentValidation.Results.ValidationResult(validationFailure));
+
+        var result = await _controller.Create(invalidProject);
+
+        var badRequestResult = result.Result as BadRequestObjectResult;
+        Assert.IsNotNull(badRequestResult);
+        Assert.AreEqual(400, badRequestResult.StatusCode);
+    }
+
+    [TestMethod]
+    public async Task Test_Update_ReturnsBadRequest() {
+        var invalidProject = new ProjectDto { Name = "" }; 
+        var validationFailure = new List<ValidationFailure> { new ValidationFailure("Name", "Name is required") };
+
+        _validatorMock.Setup(v => v.ValidateAsync(invalidProject, default))
+                      .ReturnsAsync(new FluentValidation.Results.ValidationResult(validationFailure));
+
+        _serviceMock.Setup(s => s.UpdateAsync(It.IsAny<int>(), It.IsAny<ProjectDto>())).ReturnsAsync(null as ProjectDto);
+
+        var result = await _controller.Update(1, invalidProject);
+
+        var badRequestResult = result.Result as BadRequestObjectResult;
+        Assert.IsNotNull(badRequestResult);
+        Assert.AreEqual(400, badRequestResult.StatusCode);
+    }
+
+    [TestMethod]
+    public async Task Test_Update_ReturnsNotFound() {
+        var validProject = new ProjectDto { Id = 1, Name = "Updated Project" };
+        _validatorMock.Setup(v => v.ValidateAsync(validProject, default))
+                      .ReturnsAsync(new FluentValidation.Results.ValidationResult());
+
+        _serviceMock.Setup(s => s.UpdateAsync(It.IsAny<int>(), validProject)).ReturnsAsync(ErrorOr<ProjectDto>.From(new List<Error>
+        {
+            Error.NotFound("Project not found")
+        }));
+
+        var result = await _controller.Update(1, validProject);
+
+        var notFoundResult = result.Result as NotFoundResult;
+        Assert.IsNotNull(notFoundResult);
+        Assert.AreEqual(404, notFoundResult.StatusCode);
+
+        _serviceMock.Verify(s => s.UpdateAsync(It.IsAny<int>(), validProject), Times.Once);
+    }
+
+    [TestMethod]
+    public async Task Test_Update_ReturnsProjectDto() {
+        var validProject = new ProjectDto {
+            Id = 1,
+            Name = "Updated Project",
+            CreatedAt = DateTime.UtcNow.AddDays(-2),
+            LastModifiedAt = DateTime.UtcNow
+        };
+
+        _validatorMock.Setup(v => v.ValidateAsync(validProject, default))
+                      .ReturnsAsync(new FluentValidation.Results.ValidationResult());
+        _serviceMock.Setup(s => s.UpdateAsync(1, validProject))
+                    .ReturnsAsync(validProject); 
+
+        var result = await _controller.Update(1, validProject);
+
+        var returnedProject = result.Value as ProjectDto;
+        Assert.IsNotNull(returnedProject);
+        Assert.AreEqual(validProject.Id, returnedProject.Id);
+        Assert.AreEqual(validProject.Name, returnedProject.Name);
+        Assert.AreEqual(validProject.CreatedAt, returnedProject.CreatedAt);
+        Assert.AreEqual(validProject.LastModifiedAt, returnedProject.LastModifiedAt);
+
+        _serviceMock.Verify(s => s.UpdateAsync(1, validProject), Times.Once);
+    }
+
+    [TestMethod]
+    public async Task Test_Delete_ReturnsNoContent() {
+        var projectId = 1;
+        _serviceMock.Setup(s => s.DeleteAsync(projectId))
+            .ReturnsAsync(Result.Deleted);
+
+        var result = await _controller.Delete(projectId);
+
+        var noContentResult = result as NoContentResult;
+        Assert.IsNotNull(noContentResult);
+        Assert.AreEqual(204, noContentResult.StatusCode);
+
+        _serviceMock.Verify(s => s.DeleteAsync(projectId), Times.Once);
+    }
+
+    [TestMethod]
+    public async Task Test_Delete_ReturnsNotFound() {
+        _serviceMock
+       .Setup(s => s.DeleteAsync(It.IsAny<int>()))
+       .ReturnsAsync(ErrorOr<Deleted>.From(new List<Error>
+       {
+            Error.NotFound("Project not found")
+       }));
+
+        var actionResult = await _controller.Delete(999);
+
+        Assert.IsNotNull(actionResult);
+        Assert.IsInstanceOfType(actionResult, typeof(NotFoundResult));
+        _serviceMock.Verify(s => s.DeleteAsync(It.IsAny<int>()), Times.Once);
     }
 }
